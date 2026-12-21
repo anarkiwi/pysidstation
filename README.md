@@ -135,7 +135,7 @@ The test suite uses Elektron's factory preset bank as a fixture. That file is
 Elektron's copyrighted content and is **not** committed here — `tests/conftest.py`
 downloads it on demand from Elektron's [official SidStation Sound Pack
 archive](https://www.elektron.se/support-downloads/sidstation), verifies its
-SHA-256, and caches it locally. To run offline, point `SIDSTATION_PRESETS` at a
+SHA-256, and caches it via pyfixturecache. Set `FIXTURECACHE_OFFLINE=1` to disable HTTP. To run offline, point `SIDSTATION_PRESETS` at a
 local copy; if it can't be obtained, the dependent tests are skipped.
 
 All tests run in CI (GitHub Actions) across Python 3.10–3.13, and the

@@ -44,9 +44,9 @@ Documentation = "https://github.com/anarkiwi/pysidstation/blob/main/docs/FORMAT.
 Issues = "https://github.com/anarkiwi/pysidstation/issues"
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "pyfixturecache>=0.1.0"]
 # Pinned so the lint job is reproducible; Dependabot opens PRs to bump it.
-lint = ["ruff==0.17.7"]
+lint = ["ruff==0.17.7", "pysayme"]
 
 [project.scripts]
 sidstation = "sidstation.cli:main"

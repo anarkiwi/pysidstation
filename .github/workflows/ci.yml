@@ -34,7 +34,7 @@ jobs:
       - name: Cache the Elektron preset fixture
         uses: actions/cache@v6
         with:
-          path: tests/data
+          path: .fixturecache/objects
           key: sidstation-presets-${{ hashFiles('tests/conftest.py') }}
 
       - name: Install package and test dependencies
@@ -59,6 +59,7 @@ jobs:
         run: ruff check .
       - name: Ruff format check
         run: ruff format --check .
+      - run: pysayme check --behaviour tests/conftest.py tests/test_fixtures.py
 
   build:
     name: Build and check distribution
