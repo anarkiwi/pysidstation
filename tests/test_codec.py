@@ -49,14 +49,10 @@ def test_split_sysex_unexpected_leading_byte():
         _codec.split_sysex(b"\x00\xf0\xf7")
 
 
-def test_detect_prefix_librarian():
-    msg = bytes([0xF0]) + _codec.DEFAULT_PREFIX + bytes([0x02, 0xF7])
-    assert _codec.detect_prefix(msg) == _codec.DEFAULT_PREFIX
-
-
-def test_detect_prefix_elektron_hardware():
-    msg = bytes([0xF0]) + _codec.ELEKTRON_HARDWARE_PREFIX + bytes([0x02, 0xF7])
-    assert _codec.detect_prefix(msg) == _codec.ELEKTRON_HARDWARE_PREFIX
+@pytest.mark.parametrize("prefix", [_codec.DEFAULT_PREFIX, _codec.ELEKTRON_HARDWARE_PREFIX])
+def test_detect_prefix(prefix):
+    msg = bytes([0xF0]) + prefix + bytes([0x02, 0xF7])
+    assert _codec.detect_prefix(msg) == prefix
 
 
 def test_detect_prefix_unknown():

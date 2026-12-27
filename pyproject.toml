@@ -46,7 +46,7 @@ Issues = "https://github.com/anarkiwi/pysidstation/issues"
 [project.optional-dependencies]
 dev = ["pytest>=7", "pyfixturecache>=0.1.0"]
 # Pinned so the lint job is reproducible; Dependabot opens PRs to bump it.
-lint = ["ruff==0.17.8", "pysayme"]
+lint = ["ruff==0.17.8", "pysayme>=0.15"]
 
 [project.scripts]
 sidstation = "sidstation.cli:main"
@@ -69,6 +69,14 @@ include = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.pysayme]
+roots = ["src", "tests"]
+strict-roots = true
+strict-reasons = true
+
+[tool.black]
+line-length = 100
 
 [tool.ruff]
 line-length = 100
