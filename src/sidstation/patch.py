@@ -62,6 +62,11 @@ TABLE_LOOP = 0xFE
 # block-relative oscillator/LFO offsets.
 
 
+def _signed8(value: int) -> int:
+    """An unsigned byte read as two's-complement, -128..127."""
+    return (value ^ 0x80) - 0x80
+
+
 class Byte:
     """A whole byte at ``base + offset``."""
 
@@ -188,29 +193,22 @@ class Oscillator:
         """``OSC_TRANSPOSE`` (x+3) as a signed semitone offset.
 
         :class:`Patch` has already undone the parameter nibble-swap, so the
-        working byte is a plain signed 8-bit semitone count -- **measured
-        empirically** (play a note, read the SID frequency)::
-
-            0x00 -> 0   0x04 -> +4   0x07 -> +7   0x0C -> +12   0xF4 -> -12
-
-        i.e. the factory bank's transposes are musical octaves/intervals.
+        working byte is a plain two's-complement semitone count, so the factory
+        bank's transposes are musical octaves and intervals.
         """
-        t = self.transpose
-        return t - 256 if t >= 0x80 else t
+        return _signed8(self.transpose)
 
     @property
     def detune_value(self) -> int:
         """``OSC_DETUNE`` (x+4) as a signed fine-tune amount, -128..127.
 
         After the nibble-swap the working byte is a plain signed value in units
-        of **1/64 semitone** (~1.56 cents): the synth computes the pitch as
-        ``(detune + 6) * 4`` log-pitch units (256 = one semitone), measured by
-        playing notes and reading the SID frequency.  So the editable range
+        of **1/64 semitone**: the synth computes the pitch as ``(detune + 6) * 4``
+        log-pitch units, a semitone being 256 of them.  So the editable range
         -64..+63 spans about **+-1 semitone** (not the +-1/2 semitone the manual
         implies); ``detune_cents`` gives the offset in cents.
         """
-        d = self.detune
-        return d - 256 if d >= 0x80 else d
+        return _signed8(self.detune)
 
     @property
     def detune_cents(self) -> float:
@@ -513,12 +511,11 @@ class Patch:
     @property
     def name(self) -> str:
         """The patch name with trailing space padding stripped."""
-        return self._data[0:NAME_LEN].decode("latin-1").rstrip(" ")
+        return self.name_bytes.decode("latin-1").rstrip(" ")
 
     @name.setter
     def name(self, value: str) -> None:
-        raw = value.encode("latin-1", "replace")[:NAME_LEN].ljust(NAME_LEN, b" ")
-        self._data[0:NAME_LEN] = raw
+        self.name_bytes = value.encode("latin-1", "replace")
 
     @property
     def name_bytes(self) -> bytes:
